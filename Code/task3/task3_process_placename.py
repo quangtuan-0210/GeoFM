@@ -12,32 +12,53 @@ filename = sys.argv[1]
 # filename = "3_answer_object_place_type_3.csv"
 headers = ["relation_predicate", "subject_place_name","object_place_name", "Response","actual_relation"]
 
-client = openai.OpenAI(api_key='')
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+import os
+client = openai.OpenAI(
+    base_url=os.environ.get("QWEN_API_BASE", "https://appresearchpublic83.aiplatform.vcntt.tech/v1"),
+    api_key=os.environ.get("QWEN_API_KEY", "sglang")
+)
+import time
+import os
+
 def run(place_name_subject,place_name_object,relation_predicate,relation):
-    response = client.chat.completions.create(
-            model="gpt-4-turbo-preview",
-            messages=[
-                {"role": "system", "content": """
-                    The given seven PREDICATES: contains, is within, touches, crosses, disjoint, overlaps, equals. 
-                    Given a sentence that include a vernacular spatial relation term: please give the corresponding PREDICATES. 
-                    - Indicate spatial relation from A to B only.
-                    - The vernacular spatial relation term should consider its typical meanings of the terms and the general geographical relationship it represent. Also pay attention to any other context that you can get from the sentence. 
-                    - MAKE SURE the [PREDICATE] satisfies the the dimension requirements defined by DE-9IM and OGC given Geometry Type A and Geometry Type B.
-                    - MAKE SURE that the output includes all plausible predicates and excludes any that are impossible or irrelevant in the given context. 
-                    OUTPUT FORMAT: 
-                        Analysis: Provide a detailed, professional, and coherent examination of the spatial relation from A to B.
-                        Answer: A [PREDICATE1/PREDICATE2...] B. For example: A [overlaps/is within] B
-"""},
-                {"role": "user", "content": """given the sentence: A {} B and A is {}, and B is {}.""".format(relation_predicate,place_name_subject,place_name_object)}
-            ],
-            temperature=0.1
-    )
-    # with open("3_answer_object_place_type_2.txt","a") as outputfile:
-    #     line="""relation_predicate:{},object_place_type:{}, response:{}""".format(relation_predicate,place_name_object,response.choices[0].message.content)
-    #     outputfile.writelines(line)
-    #     outputfile.writelines("\n")
+    retries = 5
+    delay = 2
+    for attempt in range(retries):
+        try:
+            response = client.chat.completions.create(
+                    model="Qwen3.6-27B-GGUF",
+                    messages=[
+                        {"role": "system", "content": """
+                            The given seven PREDICATES: contains, is within, touches, crosses, disjoint, overlaps, equals. 
+                            Given a sentence that include a vernacular spatial relation term: please give the corresponding PREDICATES. 
+                            - Indicate spatial relation from A to B only.
+                            - The vernacular spatial relation term should consider its typical meanings of the terms and the general geographical relationship it represent. Also pay attention to any other context that you can get from the sentence. 
+                            - MAKE SURE the [PREDICATE] satisfies the the dimension requirements defined by DE-9IM and OGC given Geometry Type A and Geometry Type B.
+                            - MAKE SURE that the output includes all plausible predicates and excludes any that are impossible or irrelevant in the given context. 
+                            OUTPUT FORMAT: 
+                                Analysis: Provide a detailed, professional, and coherent examination of the spatial relation from A to B.
+                                Answer: A [PREDICATE1/PREDICATE2...] B. For example: A [overlaps/is within] B
+                        """},
+                        {"role": "user", "content": """given the sentence: A {} B and A is {}, and B is {}.""".format(relation_predicate,place_name_subject,place_name_object)}
+                    ],
+                    temperature=0.1
+            )
+            break
+        except Exception as e:
+            if attempt == retries - 1:
+                raise e
+            print(f"API Error: {e}. Retrying in {delay}s...")
+            time.sleep(delay)
+            delay *= 2
+
     line = [relation_predicate, place_name_subject, place_name_object, response.choices[0].message.content,relation]
-    with open(filename, "a", newline="") as outputfile: 
+    with open(filename, "a", newline="", encoding="utf-8") as outputfile: 
         csvwriter = csv.writer(outputfile)
         if outputfile.tell() == 0:
             csvwriter.writerow(headers)
@@ -507,12 +528,27 @@ descrption_list=[
 ['surrounds','touches','place_name','Richmond, California/San Pablo, California'],
 ['surrounds','touches','place_name','Ripon,wisconsin/town of ripon,wisconsin']]
 
+processed = set()
+if os.path.exists(filename):
+    with open(filename, "r", encoding="utf-8") as f:
+        reader = csv.reader(f)
+        header = next(reader, None)
+        if header:
+            for r in reader:
+                if r:
+                    processed.add((r[0], r[1], r[2]))
+
 for description_word in descrption_list:
         relation_predicate = description_word[0]
         place_name_subject = description_word[3].split('/')[0]
         place_name_object = description_word[3].split('/')[1]
         relation=description_word[1]
         
+        key = (relation_predicate, place_name_subject, place_name_object)
+        if key in processed:
+            print(f"Skipping already processed: {key}")
+            continue
+            
         run(place_name_subject,place_name_object,relation_predicate,relation)
         print(relation_predicate,place_name_subject)
 
