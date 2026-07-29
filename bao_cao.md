@@ -15,8 +15,7 @@ Báo cáo này trình bày kết quả thực hiện chuỗi thực nghiệm tá
 ## 2. Giai đoạn 1: Chuẩn hóa môi trường và Tiền xử lý dữ liệu
 Giải quyết thành công các vấn đề xung đột và thiếu hụt dữ liệu khi chuyển đổi mã nguồn từ Google Colab sang máy Windows cục bộ chạy Python 3.14 và Pandas 2.x:
 
-* **Chuẩn hóa liên kết dữ liệu**: Thay đổi toàn bộ đường dẫn tĩnh trỏ về thư mục dữ liệu cục bộ:  
-  `d:/Projects/GeoFM-TopologicalRelations/Data/Dataset/dataset/`
+* **Chuẩn hóa liên kết dữ liệu**: Thay đổi toàn bộ đường dẫn tĩnh trỏ về thư mục dữ liệu cục bộ
 * **Khắc phục lỗi tên tệp (Downloader Prefix)**: Loại bỏ triệt để tiền tố `"Copy of "` sinh ra bởi trình tải tự động trong toàn bộ cây thư mục dữ liệu để các tệp tin được ánh xạ chính xác.
 * **Tái cấu trúc dữ liệu bị thiếu từ Figshare**:
   * Tái tạo tệp chỉ số kiểm thử `relations_test_ordered.csv` (1,400 bản ghi) để đảm bảo tính nhất quán của thứ tự dòng trong quá trình đánh giá.
