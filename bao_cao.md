@@ -55,6 +55,17 @@ Bộ số liệu 2 chạy độc lập trên máy chủ mới tích hợp, sử 
   * **Sự cải thiện sau khi Cân chỉnh (Aligned)**: Việc bổ sung thêm tiền tố chỉ dẫn `"Query: "` và `"Document: "` đã giúp hiệu năng của Qwen 4B tăng gấp đôi (Hits@10 tăng từ `1.50%` lên `3.21%`). Điều này cho thấy khi ta "gợi ý" cho mô hình biết đâu là câu hỏi và đâu là tài liệu, nó sẽ tự động co kéo không gian biểu diễn để hai bên dịch lại gần nhau hơn.
   * **Tại sao điểm số vẫn thấp**: Tương tự Jina-v3, Qwen 4B là mô hình thế hệ mới tập trung vào ngữ nghĩa sâu. Khi đối mặt với đống số tọa độ WKT thô, mô hình không tìm thấy ngữ cảnh ngôn ngữ tự nhiên để khai phá nghĩa ẩn, làm mất đi lợi thế so khớp số thô cơ học giống như OpenAI.
 * **Giải thích Task 3 (Dịch quan hệ Vernacular)**:
+  * **Bảng phân tích chi tiết Qwen 120B (Tác vụ 1_to_1)**:
+    
+    | Mô tả (Description) | Vị từ (Predicate) | Tần suất | Accuracy | Entropy |
+    | :--- | :--- | :---: | :---: | :---: |
+    | share border with | touches | 13 | 1,000 | 0,000 |
+    | is the location of | contains | 11 | 1,000 | 0,000 |
+    | is halfway between C and | disjoint | 10 | 1,000 | 0,000 |
+    | has part of the population in | overlaps | 9,5 | 0,500 | 0,356 |
+    | is midway between C and | disjoint | 6 | 1,000 | 0,000 |
+    | is an enclave of | touches | 0 | 0,000 | 0,000 |
+
   * **Hiệu năng đỉnh cao ở Geometry Type**: Qwen 120B đạt độ chính xác **78.57%** (cao nhất trong toàn bộ các cấu hình thử nghiệm), chứng tỏ khả năng lập luận tích hợp các luật hình học không gian của mô hình 120B cực kỳ xuất sắc khi được cung cấp thêm thông tin định hình hình học.
   * **Cải tiến ở Place Name**: Qwen 120B cải thiện **3.64%** độ chính xác so với cả GPT-4 và Qwen 30B, cho thấy cơ sở tri thức địa danh thực tế phong phú và chuẩn xác hơn.
   * **Điểm hạn chế ở Place Type**: Điểm số sụt giảm xuống **64.71%** cho thấy mô hình 120B đôi khi bị "suy luận quá đà" (overthinking) dẫn đến kết luận sai lệch khi chỉ có thông tin loại địa danh chung chung.
